@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;scroll-padding-top:92px;}
+body{margin:0;background:#07090d;color:#f3f6fb;font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+::selection{background:var(--acb,rgba(0,82,255,.55));color:#fff;}
+a{text-decoration:none;color:inherit;}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes floaty2{0%,100%{transform:translateY(0)}50%{transform:translateY(11px)}}
+@keyframes floaty3{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-9px) translateX(4px)}}
+@keyframes pulseGlow{0%,100%{opacity:.45}50%{opacity:.8}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes dashmove{to{stroke-dashoffset:-300}}
+@media(max-width:980px){
+  [data-stack]{grid-template-columns:1fr!important;gap:48px!important;}
+  [data-sec]{padding-left:26px!important;padding-right:26px!important;}
+  #hero-title{font-size:48px!important;}
+  [data-badge-hide]{display:none!important;}
+  #nav-links{display:none!important;}
+}
+@media(max-width:560px){
+  #hero-title{font-size:38px!important;}
+  [data-sec]{padding-top:80px!important;padding-bottom:80px!important;}
+  [data-hero-stats]{flex-wrap:wrap!important;gap:22px!important;}
+}
+.nav-logo img{transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .35s;}
+.nav-logo:hover img{transform:rotate(-8deg) scale(1.15);filter:drop-shadow(0 0 14px rgba(0,82,255,.85)) brightness(1.25);}
+.nav-logo span{background:linear-gradient(90deg,#f3f6fb 0%,var(--ac,#0052FF) 50%,#f3f6fb 100%);background-size:200% 100%;background-position:100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;transition:background-position .55s ease;}
+.nav-logo:hover span{background-position:0%;}
+.nav-link{position:relative;}
+.nav-link::after{content:'';position:absolute;bottom:-3px;left:50%;right:50%;height:1.5px;background:var(--ac,#0052FF);border-radius:2px;transition:left .25s ease,right .25s ease;}
+.nav-link:hover::after{left:0;right:0;}
+.nav-cta{position:relative;overflow:hidden;}
+.nav-cta::after{content:'';position:absolute;top:0;left:-100%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transition:left .5s ease;pointer-events:none;border-radius:inherit;}
+.nav-cta:hover::after{left:150%;}
+[data-carousel] [data-slides]{position:absolute;inset:0;}
+[data-carousel] [data-slides] img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease;}
+[data-carousel] [data-slides] img.pg-active{opacity:1;}
+.pg-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:10;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:rgba(13,17,24,.75);border:1px solid rgba(255,255,255,.14);color:#f3f6fb;cursor:pointer;opacity:0;transition:opacity .25s,background .2s;pointer-events:auto;padding:0;outline:none;}
+[data-carousel]:hover .pg-arrow{opacity:1;}
+.pg-arrow:hover{background:rgba(0,82,255,.45);}
+.pg-prev{left:12px;}
+.pg-next{right:12px;}
+.pg-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:6px;pointer-events:none;}
+.pg-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:background .25s,transform .25s;}
+.pg-dot.pg-active{background:#fff;transform:scale(1.3);}
+</style>
+</helmet>
+
+<div style="position:relative;width:100%;overflow:hidden;background:#07090d;">
+
+<div id="cursor-spot" style="position:fixed;left:-500px;top:-500px;width:620px;height:620px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle, var(--acg,rgba(0,82,255,.35)) 0%, transparent 62%);pointer-events:none;z-index:0;filter:blur(24px);mix-blend-mode:screen;opacity:.5;"></div>
+
+<!-- ===================== NAV ===================== -->
+<nav id="nav" style="position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid rgba(255,255,255,0);transition:background .4s ease,border-color .4s ease;">
+  <a href="#top" class="nav-logo" style="display:flex;align-items:center;gap:12px;">
+    <img src="assets/logo-white.png" alt="JC" style="height:30px;width:auto;display:block;filter:drop-shadow(0 2px 8px rgba(0,82,255,.35));">
+    <span style="font-weight:600;font-size:15px;letter-spacing:-.01em;color:#f3f6fb;">Juan&nbsp;Pablo&nbsp;Carrera</span>
+  </a>
+  <div id="nav-links" style="display:flex;align-items:center;gap:34px;">
+    <a href="#about" class="nav-link" style="font-size:14px;font-weight:500;color:#98a3b4;transition:color .2s;" style-hover="color:#f3f6fb;">About</a>
+    <a href="#skills" class="nav-link" style="font-size:14px;font-weight:500;color:#98a3b4;transition:color .2s;" style-hover="color:#f3f6fb;">Skills</a>
+    <a href="#projects" class="nav-link" style="font-size:14px;font-weight:500;color:#98a3b4;transition:color .2s;" style-hover="color:#f3f6fb;">Projects</a>
+    <a href="#experience" class="nav-link" style="font-size:14px;font-weight:500;color:#98a3b4;transition:color .2s;" style-hover="color:#f3f6fb;">Experience</a>
+    <a href="#contact" class="nav-cta" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#f3f6fb;padding:10px 18px;border-radius:10px;border:1px solid var(--acb,rgba(0,82,255,.45));background:var(--acs,rgba(0,82,255,.12));transition:background .2s,transform .2s;" style-hover="background:rgba(0,82,255,.22);transform:translateY(-1px);">Get in touch</a>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section id="top" data-sec style="position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:172px 40px 110px;">
+  <!-- bg decor -->
+  <div style="position:absolute;top:-80px;right:-120px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle, var(--acg,rgba(0,82,255,.35)) 0%, transparent 60%);filter:blur(40px);opacity:.4;animation:pulseGlow 7s ease-in-out infinite;pointer-events:none;z-index:0;"></div>
+  <div style="position:absolute;top:120px;left:-200px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle, rgba(61,125,250,.18) 0%, transparent 60%);filter:blur(50px);pointer-events:none;z-index:0;"></div>
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 0%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 0%,transparent 75%);pointer-events:none;z-index:0;"></div>
+
+  <div id="hero-grid" data-stack style="position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center;">
+    <!-- LEFT -->
+    <div>
+      <div data-reveal style="display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:100px;border:1px solid rgba(255,255,255,.10);background:rgba(15,19,27,.6);margin-bottom:28px;">
+        <span style="font-size:12px;letter-spacing:.08em;color:#c5cdd9;">Cloud&nbsp;&amp;&nbsp;Backend&nbsp;Engineer</span>
+      </div>
+      <h1 id="hero-title" data-reveal data-reveal-delay="60" style="font-weight:600;font-size:62px;line-height:1.04;letter-spacing:-.03em;margin:0 0 26px;color:#f3f6fb;">
+        Software&nbsp;Engineer building <span style="background:linear-gradient(120deg,var(--ac,#0052FF),#5b9dff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">scalable digital systems</span>
+      </h1>
+      <p data-reveal data-reveal-delay="120" style="font-size:18px;line-height:1.65;color:#98a3b4;max-width:520px;margin:0 0 38px;">
+        I design and ship cloud architectures, backend services and automation that stay fast and reliable under real load — from API layers and databases to containers, pipelines and infrastructure-as-code.
+      </p>
+      <div data-reveal data-reveal-delay="180" style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:44px;">
+  <!-- View Projects Button -->
+  <a href="#projects" style="display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:12px;background:var(--ac,#0052FF);color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px -8px var(--acg,rgba(0,82,255,.55));transition:transform .2s,box-shadow .2s;" style-hover="transform:translateY(-2px);box-shadow:0 16px 40px -8px var(--acg,rgba(0,82,255,.7));">
+    View Projects
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
+  
+  <!-- Download CV Button -->
+  <a href="assets/cv.pdf" download="JPCarrera_CV.pdf" style="display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:#f3f6fb;font-weight:600;font-size:15px;transition:background .2s,border-color .2s;" style-hover="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.26);">
+    Download CV
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4M7 10l5 5 5-5M12 15V3"/></svg>
+  </a>
+</div>
+      <div data-reveal data-reveal-delay="240" data-hero-stats style="display:flex;gap:40px;">
+        <div>
+          <div style="font-weight:700;font-size:30px;color:#f3f6fb;">3<span style="color:var(--ac,#0052FF);"> projects</span></div>
+          <div style="font-size:13px;color:#6b7585;margin-top:2px;">Built from scratch</div>
+        </div>
+        <div style="width:1px;background:rgba(255,255,255,.08);"></div>
+        <div>
+          <div style="font-weight:700;font-size:30px;color:#f3f6fb;">10<span style="color:var(--ac,#0052FF);">+</span></div>
+          <div style="font-size:13px;color:#6b7585;margin-top:2px;">Technologies</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — image anchor -->
+    <div data-reveal data-reveal-delay="120" style="position:relative;">
+      <div style="position:absolute;inset:-30px;border-radius:40px;background:radial-gradient(circle at 60% 40%, var(--acg,rgba(0,82,255,.35)) 0%, transparent 65%);filter:blur(36px);opacity:.7;z-index:0;animation:pulseGlow 6s ease-in-out infinite;"></div>
+      <!-- rotating accent ring -->
+      <div style="position:absolute;top:-18px;right:-18px;width:120px;height:120px;border-radius:50%;border:1.5px dashed rgba(0,82,255,.4);animation:spinSlow 26s linear infinite;z-index:1;pointer-events:none;"></div>
+
+      <div style="position:relative;z-index:2;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.10);box-shadow:0 40px 90px -24px rgba(0,0,0,.85), inset 0 0 90px rgba(0,82,255,.08);">
+        <img src="assets/hero.png" alt="Juan Pablo Carrera Martínez" style="display:block;width:100%;height:580px;object-fit:cover;object-position:78% 28%;">
+        <!-- blend overlays -->
+        <div style="position:absolute;inset:0;background:linear-gradient(to top, #07090d 2%, rgba(7,9,13,.35) 32%, transparent 58%);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to right, rgba(7,9,13,.55) 0%, transparent 34%);"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 90% 60% at 70% 30%, transparent 40%, rgba(0,82,255,.10) 100%);mix-blend-mode:screen;"></div>
+        <!-- caption chip inside -->
+        <div style="position:absolute;left:22px;bottom:20px;display:flex;align-items:center;gap:10px;">
+          <span style="font-weight:600;font-size:15px;color:#f3f6fb;">Juan Pablo Carrera</span>
+          <span style="width:5px;height:5px;border-radius:50%;background:var(--ac,#0052FF);"></span>
+          <span style="font-size:12px;color:#98a3b4;">engineer</span>
+        </div>
+      </div>
+
+      <!-- floating badge: Cloud Architecture -->
+      <div style="position:absolute;z-index:4;top:34px;left:-44px;display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:rgba(13,17,24,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 40px -14px rgba(0,0,0,.7);animation:floaty 6s ease-in-out infinite;">
+        <span style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A3.5 3.5 0 0 1 18 18Z"/></svg>
+        </span>
+        <div style="line-height:1.25;">
+          <div style="font-size:13px;font-weight:600;color:#f3f6fb;">Cloud Architecture</div>
+          <div style="font-size:11px;color:#6b7585;">AWS</div>
+        </div>
+      </div>
+
+      <!-- floating badge: Backend / API -->
+      <div data-badge-hide style="position:absolute;z-index:4;bottom:120px;left:-58px;display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:rgba(13,17,24,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 40px -14px rgba(0,0,0,.7);animation:floaty2 7s ease-in-out infinite;">
+        <span style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+        </span>
+        <div style="line-height:1.25;">
+          <div style="font-size:13px;font-weight:600;color:#f3f6fb;">Backend / API</div>
+          <div style="font-size:11px;color:#6b7585;">FastAPI, MySQL &amp; PostgreSQL</div>
+        </div>
+      </div>
+
+      <!-- floating badge: DevOps / Automation -->
+      <div style="position:absolute;z-index:4;bottom:-22px;right:18px;display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:16px;background:rgba(13,17,24,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);box-shadow:0 18px 40px -14px rgba(0,0,0,.7);animation:floaty3 6.5s ease-in-out infinite;">
+        <span style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 4 4-4 4"/><path d="M12 16h7"/><rect x="2" y="3" width="20" height="18" rx="2.5"/></svg>
+        </span>
+        <div style="line-height:1.25;">
+          <div style="font-size:13px;font-weight:600;color:#f3f6fb;">DevOps · Automation</div>
+          <div style="font-size:11px;color:#6b7585;">CI/CD · Terraform</div>
+        </div>
+      </div>
+
+      <!-- small tech tag chip -->
+      <div data-badge-hide style="position:absolute;z-index:4;top:-16px;right:42px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:100px;background:rgba(13,17,24,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.10);animation:floaty 5.5s ease-in-out .6s infinite;">
+        <span style="width:8px;height:8px;border-radius:2px;background:var(--ac,#0052FF);"></span>
+        <span style="font-size:11px;color:#c5cdd9;">kubectl&nbsp;apply&nbsp;-f</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- marquee of tech under hero -->
+  <div data-reveal style="margin-top:84px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;opacity:.9;">
+    <span style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#49525f;margin-right:8px;">Working with</span>
+    <span style="font-size:14px;color:#6b7585;font-weight:500;">AWS</span><span style="color:#2e3747;">/</span>
+    <span style="font-size:14px;color:#6b7585;font-weight:500;">Docker</span><span style="color:#2e3747;">/</span>
+    <span style="font-size:14px;color:#6b7585;font-weight:500;">Terraform</span><span style="color:#2e3747;">/</span>
+    <span style="font-size:14px;color:#6b7585;font-weight:500;">Python</span><span style="color:#2e3747;">/</span>
+    <span style="font-size:14px;color:#6b7585;font-weight:500;">MySQL</span><span style="color:#2e3747;">/</span>
+    <span style="font-size:14px;color:#6b7585;font-weight:500;">PostgreSQL</span><span style="color:#2e3747;">/</span>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section id="about" data-sec style="position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:110px 40px;">
+  <div data-stack style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;">
+    <div data-reveal>
+      <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac,#0052FF);margin-bottom:18px;">01 — About</div>
+      <h2 style="font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-.025em;margin:0 0 26px;color:#f3f6fb;">Engineering reliable systems, not just code.</h2>
+      <p style="font-size:17px;line-height:1.7;color:#98a3b4;margin:0 0 18px;">I'm a software engineer focused on the layers most products depend on but rarely see — the cloud infrastructure, backend services and automation that keep things running.</p>
+      <p style="font-size:17px;line-height:1.7;color:#98a3b4;margin:0;">I care about clean APIs, well-modeled databases, observable services and pipelines that let teams ship with confidence. My goal on every project is the same: build something that scales gracefully and stays dependable when it matters.</p>
+    </div>
+    <div data-reveal data-reveal-delay="120" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div style="padding:22px;border-radius:16px;background:rgba(20,25,35,.5);border:1px solid rgba(255,255,255,.07);transition:border-color .25s,transform .25s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-3px);">
+        <span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A3.5 3.5 0 0 1 18 18Z"/></svg></span>
+        <div style="font-weight:600;font-size:15px;color:#f3f6fb;margin-bottom:5px;">Cloud Computing</div>
+        <div style="font-size:13.5px;line-height:1.55;color:#6b7585;">Designing resilient, multi-region architectures on AWS.</div>
+      </div>
+      <div style="padding:22px;border-radius:16px;background:rgba(20,25,35,.5);border:1px solid rgba(255,255,255,.07);transition:border-color .25s,transform .25s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-3px);">
+        <span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg></span>
+        <div style="font-weight:600;font-size:15px;color:#f3f6fb;margin-bottom:5px;">Backend &amp; APIs</div>
+        <div style="font-size:13.5px;line-height:1.55;color:#6b7585;">Building fast, well-documented services and REST APIs.</div>
+      </div>
+      <div style="padding:22px;border-radius:16px;background:rgba(20,25,35,.5);border:1px solid rgba(255,255,255,.07);transition:border-color .25s,transform .25s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-3px);">
+        <span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+        <div style="font-weight:600;font-size:15px;color:#f3f6fb;margin-bottom:5px;">Databases</div>
+        <div style="font-size:13.5px;line-height:1.55;color:#6b7585;">Modeling data and tuning PostgreSQL &amp; MySQL.</div>
+      </div>
+      <div style="padding:22px;border-radius:16px;background:rgba(20,25,35,.5);border:1px solid rgba(255,255,255,.07);transition:border-color .25s,transform .25s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-3px);">
+        <span style="display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:14px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <div style="font-weight:600;font-size:15px;color:#f3f6fb;margin-bottom:5px;">Automation &amp; Infra</div>
+        <div style="font-size:13.5px;line-height:1.55;color:#6b7585;">Infrastructure-as-code, CI/CD and self-healing pipelines.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SKILLS ===================== -->
+<section id="skills" data-sec style="position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:90px 40px;">
+  <div data-reveal style="text-align:center;max-width:600px;margin:0 auto 56px;">
+    <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac,#0052FF);margin-bottom:16px;">02 — Toolkit</div>
+    <h2 style="font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-.025em;margin:0;color:#f3f6fb;">The stack behind the systems</h2>
+  </div>
+  <div data-stack style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;">
+    <!-- Cloud -->
+    <div data-reveal style="position:relative;padding:26px;border-radius:18px;background:linear-gradient(180deg,rgba(20,25,35,.7),rgba(11,14,20,.7));border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:border-color .3s,transform .3s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-4px);">
+      <div style="position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--acs,rgba(0,82,255,.12)),transparent 70%);"></div>
+      <span style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:18px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A3.5 3.5 0 0 1 18 18Z"/></svg></span>
+      <div style="font-weight:600;font-size:18px;color:#f3f6fb;margin-bottom:16px;">Cloud</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">AWS</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Docker</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">CI/CD</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Kubernetes</span>
+      </div>
+    </div>
+    <!-- Backend -->
+    <div data-reveal data-reveal-delay="80" style="position:relative;padding:26px;border-radius:18px;background:linear-gradient(180deg,rgba(20,25,35,.7),rgba(11,14,20,.7));border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:border-color .3s,transform .3s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-4px);">
+      <div style="position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--acs,rgba(0,82,255,.12)),transparent 70%);"></div>
+      <span style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:18px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg></span>
+      <div style="font-weight:600;font-size:18px;color:#f3f6fb;margin-bottom:16px;">Technologies</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Python</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">React</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">FastAPI</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Typescript</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">REST APIs</span>
+      </div>
+    </div>
+    <!-- Databases -->
+    <div data-reveal data-reveal-delay="160" style="position:relative;padding:26px;border-radius:18px;background:linear-gradient(180deg,rgba(20,25,35,.7),rgba(11,14,20,.7));border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:border-color .3s,transform .3s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-4px);">
+      <div style="position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--acs,rgba(0,82,255,.12)),transparent 70%);"></div>
+      <span style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:18px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span>
+      <div style="font-weight:600;font-size:18px;color:#f3f6fb;margin-bottom:16px;">Databases</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">PostgreSQL</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">MySQL</span>
+      </div>
+    </div>
+    <!-- Tools -->
+    <div data-reveal data-reveal-delay="240" style="position:relative;padding:26px;border-radius:18px;background:linear-gradient(180deg,rgba(20,25,35,.7),rgba(11,14,20,.7));border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:border-color .3s,transform .3s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-4px);">
+      <div style="position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--acs,rgba(0,82,255,.12)),transparent 70%);"></div>
+      <span style="display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);margin-bottom:18px;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.6 5.6L3 18l3 3 6.1-6.1a4 4 0 0 0 5.6-5.6l-2.8 2.8-2-2 2.8-2.8Z"/></svg></span>
+      <div style="font-weight:600;font-size:18px;color:#f3f6fb;margin-bottom:16px;">Tools</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Git &amp; GitHub</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Linux</span>
+        <span style="font-size:12.5px;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Terraform</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROJECTS ===================== -->
+<section id="projects" data-sec style="position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:100px 40px;">
+  <div data-reveal style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:54px;flex-wrap:wrap;">
+    <div>
+      <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac,#0052FF);margin-bottom:16px;">03 — Selected Work</div>
+      <h2 style="font-weight:600;font-size:44px;line-height:1.08;letter-spacing:-.025em;margin:0;color:#f3f6fb;">Outstanding Projects</h2>
+    </div>
+    <p style="font-size:15px;line-height:1.6;color:#6b7585;max-width:340px;margin:0;">Real systems built to solve real problems — from architecture decisions down to the deployment pipeline.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:34px;">
+
+    <!-- PROJECT 1: ATLAS -->
+    <article data-reveal data-stack style="display:grid;grid-template-columns:1.05fr 1fr;gap:0;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(20,25,35,.6),rgba(11,14,20,.7));border:1px solid rgba(255,255,255,.08);transition:border-color .35s,box-shadow .35s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));box-shadow:0 30px 70px -30px var(--acg,rgba(0,82,255,.55));">
+      <div data-carousel style="position:relative;min-height:330px;background:#0a0d13;border-right:1px solid rgba(255,255,255,.06);overflow:hidden;">
+        <div data-slides>
+          <img src="assets/socialmetrictec1.png" alt="ATLAS project screenshot" style="object-position:center;">
+        </div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,9,13,.2) 0%,transparent 40%,rgba(7,9,13,.5) 100%);pointer-events:none;z-index:3;"></div>
+        <span style="position:absolute;top:18px;left:18px;font-size:11px;padding:5px 10px;border-radius:7px;background:rgba(0,82,255,.14);color:#9ec2ff;border:1px solid var(--acb,rgba(0,82,255,.45));z-index:4;">cloud platform</span>
+      </div>
+      <div style="padding:38px 38px 34px;display:flex;flex-direction:column;">
+        <div style="font-size:12px;color:#6b7585;margin-bottom:8px;">PROJECT 01 / ATLAS</div>
+        <h3 style="font-weight:600;font-size:26px;letter-spacing:-.02em;margin:0 0 14px;color:#f3f6fb;">SocialMetricTec</h3>
+        <p style="font-size:15px;line-height:1.62;color:#98a3b4;margin:0 0 18px;"><span style="color:#c5cdd9;font-weight:600;">Problem:</span> Student-run social-service initiatives lacked public visibility, making impact tracking and account administration highly fragmented. I built an asynchronous full-stack platform with role-based access to let program coordinators seamlessly provision and manage student accounts.</p>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> Asynchronous FastAPI backend + responsive React frontend</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> Blocked XSS token theft using stateless JWTs in HttpOnly cookies</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> Centralized Axios interceptors for secure client-side authentication</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px;">
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">React</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">FastAPI</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">MySQL</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Vite</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">JWT</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:auto;">
+          <a href="https://github.com/juanpablocarreram/SocialMetricTec"  target="_blank" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#f3f6fb;padding:11px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.14);transition:background .2s,border-color .2s;" style-hover="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7 0-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- PROJECT 2: CONDUIT -->
+    <article data-reveal data-stack style="display:grid;grid-template-columns:1fr 1.05fr;gap:0;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(20,25,35,.6),rgba(11,14,20,.7));border:1px solid rgba(255,255,255,.08);transition:border-color .35s,box-shadow .35s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));box-shadow:0 30px 70px -30px var(--acg,rgba(0,82,255,.55));">
+      <div style="padding:38px 38px 34px;display:flex;flex-direction:column;order:1;">
+        <div style="font-size:12px;color:#6b7585;margin-bottom:8px;">PROJECT 02 / CONDUIT</div>
+        <h3 style="font-weight:600;font-size:26px;letter-spacing:-.02em;margin:0 0 14px;color:#f3f6fb;">Real-Time Data Streaming API</h3>
+        <p style="font-size:15px;line-height:1.62;color:#98a3b4;margin:0 0 18px;"><span style="color:#c5cdd9;font-weight:600;">Problem:</span> Dashboards lagged badly on large, frequently-changing datasets. I built a streaming API with a caching layer and pub/sub fan-out to push updates instantly.</p>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> Redis caching cut read latency 70%</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> WebSocket pub/sub fan-out</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> Sustained 10k concurrent connections</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px;">
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Node.js</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Redis</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">WebSockets</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">PostgreSQL</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:auto;">
+          <a href="#" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#f3f6fb;padding:11px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.14);transition:background .2s,border-color .2s;" style-hover="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7 0-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+        </div>
+      </div>
+      <div data-carousel style="position:relative;min-height:330px;background:#0a0d13;border-left:1px solid rgba(255,255,255,.06);order:2;overflow:hidden;">
+        <div data-slides>
+          <img src="assets/project-conduit.png" alt="CONDUIT project screenshot" style="object-position:center;">
+        </div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,9,13,.2) 0%,transparent 40%,rgba(7,9,13,.5) 100%);pointer-events:none;z-index:3;"></div>
+        <span style="position:absolute;top:18px;right:18px;font-size:11px;padding:5px 10px;border-radius:7px;background:rgba(0,82,255,.14);color:#9ec2ff;border:1px solid var(--acb,rgba(0,82,255,.45));z-index:4;">real-time</span>
+      </div>
+    </article>
+
+    <!-- PROJECT 3: FORGE -->
+    <article data-reveal data-stack style="display:grid;grid-template-columns:1.05fr 1fr;gap:0;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(20,25,35,.6),rgba(11,14,20,.7));border:1px solid rgba(255,255,255,.08);transition:border-color .35s,box-shadow .35s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));box-shadow:0 30px 70px -30px var(--acg,rgba(0,82,255,.55));">
+      <div data-carousel style="position:relative;min-height:330px;background:#0a0d13;border-right:1px solid rgba(255,255,255,.06);overflow:hidden;">
+        <div data-slides>
+          <img src="assets/project-forge.png" alt="FORGE project screenshot" style="object-position:center;">
+        </div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,9,13,.2) 0%,transparent 40%,rgba(7,9,13,.5) 100%);pointer-events:none;z-index:3;"></div>
+        <span style="position:absolute;top:18px;left:18px;font-size:11px;padding:5px 10px;border-radius:7px;background:rgba(0,82,255,.14);color:#9ec2ff;border:1px solid var(--acb,rgba(0,82,255,.45));z-index:4;">infrastructure</span>
+      </div>
+      <div style="padding:38px 38px 34px;display:flex;flex-direction:column;">
+        <div style="font-size:12px;color:#6b7585;margin-bottom:8px;">PROJECT 03 / FORGE</div>
+        <h3 style="font-weight:600;font-size:26px;letter-spacing:-.02em;margin:0 0 14px;color:#f3f6fb;">Infrastructure Automation Pipeline</h3>
+        <p style="font-size:15px;line-height:1.62;color:#98a3b4;margin:0 0 18px;"><span style="color:#c5cdd9;font-weight:600;">Problem:</span> Manual provisioning caused environment drift and slow, error-prone deploys. I codified everything into reproducible infrastructure with automated promotion and rollback.</p>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> One-command environment spin-up</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> Reusable Terraform modules</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13.5px;color:#98a3b4;"><span style="color:var(--ac,#0052FF);">▹</span> Automated rollbacks on failed health checks</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px;">
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Terraform</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Docker</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">GitHub Actions</span>
+          <span style="font-size:11.5px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#c5cdd9;">Ansible</span>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:auto;">
+          <a href="#" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#f3f6fb;padding:11px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.14);transition:background .2s,border-color .2s;" style-hover="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28);"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7 0-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===================== EXPERIENCE / TIMELINE ===================== -->
+<section id="experience" data-sec style="position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:100px 40px;">
+  <div data-reveal style="margin-bottom:60px;">
+    <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac,#0052FF);margin-bottom:16px;">04 — Journey</div>
+    <h2 style="font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-.025em;margin:0;color:#f3f6fb;">Experience</h2>
+  </div>
+  <div style="position:relative;padding-left:0;">
+    <div style="position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--ac,#0052FF),rgba(0,82,255,.05));"></div>
+
+    <div data-reveal style="position:relative;padding-left:42px;padding-bottom:42px;">
+      <span style="position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:#07090d;border:2px solid var(--ac,#0052FF);box-shadow:0 0 0 4px rgba(0,82,255,.12);"></span>
+      <div style="font-size:12px;color:var(--ac,#0052FF);margin-bottom:6px;">2019 — Foundations</div>
+      <h3 style="font-weight:600;font-size:20px;margin:0 0 8px;color:#f3f6fb;">Learning the craft</h3>
+      <p style="font-size:15px;line-height:1.62;color:#98a3b4;max-width:640px;margin:0;">Computer science fundamentals, algorithms and my first real programs. Fell in love with how software turns logic into working systems.</p>
+    </div>
+
+    <div data-reveal data-reveal-delay="80" style="position:relative;padding-left:42px;padding-bottom:42px;">
+      <span style="position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:#07090d;border:2px solid var(--ac,#0052FF);box-shadow:0 0 0 4px rgba(0,82,255,.12);"></span>
+      <div style="font-size:12px;color:var(--ac,#0052FF);margin-bottom:6px;">2021 — Building</div>
+      <h3 style="font-weight:600;font-size:20px;margin:0 0 8px;color:#f3f6fb;">Shipping full applications</h3>
+      <p style="font-size:15px;line-height:1.62;color:#98a3b4;max-width:640px;margin:0;">Designed and built end-to-end products — REST APIs, relational databases and authentication. Learned to think in services, not scripts.</p>
+    </div>
+
+    <div data-reveal data-reveal-delay="160" style="position:relative;padding-left:42px;padding-bottom:42px;">
+      <span style="position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:#07090d;border:2px solid var(--ac,#0052FF);box-shadow:0 0 0 4px rgba(0,82,255,.12);"></span>
+      <div style="font-size:12px;color:var(--ac,#0052FF);margin-bottom:6px;">2023 — Cloud &amp; DevOps</div>
+      <h3 style="font-weight:600;font-size:20px;margin:0 0 8px;color:#f3f6fb;">Containers, pipelines, the cloud</h3>
+      <p style="font-size:15px;line-height:1.62;color:#98a3b4;max-width:640px;margin:0;">Moved deep into Docker, Kubernetes, CI/CD and AWS. Started owning how software is deployed, observed and kept reliable in production.</p>
+    </div>
+
+    <div data-reveal data-reveal-delay="240" style="position:relative;padding-left:42px;">
+      <span style="position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:var(--ac,#0052FF);border:2px solid var(--ac,#0052FF);box-shadow:0 0 0 4px rgba(0,82,255,.2),0 0 18px var(--acg,rgba(0,82,255,.55));"></span>
+      <div style="font-size:12px;color:var(--ac,#0052FF);margin-bottom:6px;">2025 — Specialization · Now</div>
+      <h3 style="font-weight:600;font-size:20px;margin:0 0 8px;color:#f3f6fb;">Infrastructure &amp; scalable systems</h3>
+      <p style="font-size:15px;line-height:1.62;color:#98a3b4;max-width:640px;margin:0;">Focused on distributed architectures and infrastructure-as-code — building platforms designed to scale gracefully and stay dependable at load.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section id="contact" data-sec style="position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:100px 40px 90px;">
+  <div data-reveal style="position:relative;border-radius:28px;overflow:hidden;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(20,25,35,.7),rgba(11,14,20,.85));padding:64px 48px;">
+    <div style="position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,var(--acg,rgba(0,82,255,.35)),transparent 70%);filter:blur(40px);opacity:.5;pointer-events:none;"></div>
+    <div style="position:relative;text-align:center;max-width:620px;margin:0 auto 44px;">
+      <sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
+        <div style="display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:100px;border:1px solid rgba(52,211,153,.35);background:rgba(12,42,34,.5);margin-bottom:24px;">
+          <span style="width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;"></span>
+          <span style="font-size:12px;color:#7fe7c4;">Available for new opportunities</span>
+        </div>
+      </sc-if>
+      <h2 style="font-weight:600;font-size:46px;line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;color:#f3f6fb;">Let's build something <span style="background:linear-gradient(120deg,var(--ac,#0052FF),#5b9dff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">reliable</span>.</h2>
+      <p style="font-size:17px;line-height:1.65;color:#98a3b4;margin:0;">Have a system to design, an API to build or infrastructure to tame? I'd love to hear about it.</p>
+    </div>
+    <div data-stack style="position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:760px;margin:0 auto;">
+      <a href="mailto:juanpablo.carrera@email.com" style="display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);transition:border-color .25s,transform .25s,background .25s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-3px);background:rgba(0,82,255,.06);">
+        <span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/></svg></span>
+        <div>
+          <div style="font-size:12px;color:#6b7585;margin-bottom:3px;">Email</div>
+          <div style="font-size:14.5px;font-weight:600;color:#f3f6fb;word-break:break-all;">juanpablo.carrera@email.com</div>
+        </div>
+      </a>
+      <a href="https://github.com/juanpablocarreram" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);transition:border-color .25s,transform .25s,background .25s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-3px);background:rgba(0,82,255,.06);">
+        <span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 8.8 21.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7 0-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></svg></span>
+        <div>
+          <div style="font-size:12px;color:#6b7585;margin-bottom:3px;">GitHub</div>
+          <div style="font-size:14.5px;font-weight:600;color:#f3f6fb;">@juanpablocarreram</div>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/in/juanpablocarreram/" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);transition:border-color .25s,transform .25s,background .25s;" style-hover="border-color:var(--acb,rgba(0,82,255,.45));transform:translateY(-3px);background:rgba(0,82,255,.06);">
+        <span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--acs,rgba(0,82,255,.12));color:var(--ac,#0052FF);"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5A2.5 2.5 0 1 0 5 8.5a2.5 2.5 0 0 0 0-5ZM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.76-2.05 4.02 0 4.76 2.65 4.76 6.1V21h-4v-5.4c0-1.3 0-2.96-1.8-2.96s-2.08 1.4-2.08 2.86V21H9z"/></svg></span>
+        <div>
+          <div style="font-size:12px;color:#6b7585;margin-bottom:3px;">Linkedin</div>
+          <div style="font-size:14.5px;font-weight:600;color:#f3f6fb;">Juan Pablo Carrera</div>
+        </div>
+      </a>
+    </div>
+    <div style="position:relative;text-align:center;margin-top:38px;">
+      <a href="mailto:juanpablo.carrera@email.com" style="display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:12px;background:var(--ac,#0052FF);color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px -8px var(--acg,rgba(0,82,255,.55));transition:transform .2s,box-shadow .2s;" style-hover="transform:translateY(-2px);box-shadow:0 16px 44px -8px var(--acg,rgba(0,82,255,.7));">
+        Start a conversation
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <footer style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:54px;padding-top:30px;border-top:1px solid rgba(255,255,255,.07);">
+    <div style="display:flex;align-items:center;gap:11px;">
+      <img src="assets/logo-white.png" alt="JC" style="height:24px;width:auto;opacity:.9;">
+      <span style="font-size:14px;color:#6b7585;">Juan Pablo Carrera Martínez · Software Engineer</span>
+    </div>
+    <div style="font-size:12px;color:#49525f;">© 2026 · Built with care</div>
+  </footer>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#0052FF&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;availableForWork&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;cursorGlow&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() {
+    this.applyAccent();
+    this.setupReveal();
+    this.setupNav();
+    this.setupCursor();
+    this.setupCarousels();
+  }
+  componentDidUpdate() {
+    this.applyAccent();
+    this.setupCursor();
+  }
+  applyAccent() {
+    const ac = this.props.accent || '#0052FF';
+    const root = document.documentElement;
+    root.style.setProperty('--ac', ac);
+    const hex = ac.replace('#', '');
+    if (hex.length === 6) {
+      const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+      root.style.setProperty('--acg', `rgba(${r},${g},${b},0.35)`);
+      root.style.setProperty('--acs', `rgba(${r},${g},${b},0.12)`);
+      root.style.setProperty('--acb', `rgba(${r},${g},${b},0.45)`);
+    }
+  }
+  setupReveal() {
+    const init = (el) => {
+      if (el.dataset.revInit) return;
+      el.dataset.revInit = '1';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(28px)';
+      el.style.transition = 'opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1)';
+      el.style.willChange = 'opacity, transform';
+    };
+    const reveal = (el) => {
+      if (el.dataset.revealed) return;
+      el.dataset.revealed = '1';
+      const d = parseInt(el.dataset.revealDelay || '0', 10);
+      el.style.transitionDelay = d + 'ms';
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    };
+    const check = () => {
+      const h = window.innerHeight || 800;
+      document.querySelectorAll('[data-reveal]').forEach(el => {
+        init(el);
+        if (el.dataset.revealed) return;
+        const r = el.getBoundingClientRect();
+        if (r.top < h * 0.92 && r.bottom > 0) reveal(el);
+      });
+    };
+    document.querySelectorAll('[data-reveal]').forEach(init);
+    check();
+    if (!this._revBound) {
+      this._revBound = true;
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check, { passive: true });
+    }
+    [120, 450, 1000].forEach(t => setTimeout(check, t));
+    setTimeout(() => {
+      document.querySelectorAll('[data-reveal]').forEach(el => reveal(el));
+    }, 2800);
+  }
+  setupNav() {
+    if (this._nav) return;
+    this._nav = true;
+    const nav = document.getElementById('nav');
+    if (!nav) return;
+    const onScroll = () => {
+      if (window.scrollY > 18) {
+        nav.style.background = 'rgba(7,9,13,.72)';
+        nav.style.borderBottomColor = 'rgba(255,255,255,.08)';
+        nav.style.backdropFilter = 'blur(18px)';
+        nav.style.webkitBackdropFilter = 'blur(18px)';
+      } else {
+        nav.style.background = 'rgba(7,9,13,0)';
+        nav.style.borderBottomColor = 'rgba(255,255,255,0)';
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+  setupCarousels() {
+    document.querySelectorAll('[data-carousel]').forEach(gallery => {
+      if (gallery._pgInit) return;
+      gallery._pgInit = true;
+      const slides = Array.from(gallery.querySelectorAll('[data-slides] img'));
+      if (!slides.length) return;
+      slides[0].classList.add('pg-active');
+      if (slides.length <= 1) return;
+      let cur = 0;
+      ['prev', 'next'].forEach(dir => {
+        const btn = document.createElement('button');
+        btn.className = `pg-arrow pg-${dir}`;
+        btn.innerHTML = dir === 'prev'
+          ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'
+          : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+        gallery.appendChild(btn);
+      });
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'pg-dots';
+      slides.forEach((_, i) => {
+        const d = document.createElement('span');
+        d.className = 'pg-dot' + (i === 0 ? ' pg-active' : '');
+        dotsWrap.appendChild(d);
+      });
+      gallery.appendChild(dotsWrap);
+      const dots = Array.from(dotsWrap.children);
+      const goTo = n => {
+        slides[cur].classList.remove('pg-active');
+        dots[cur].classList.remove('pg-active');
+        cur = (n + slides.length) % slides.length;
+        slides[cur].classList.add('pg-active');
+        dots[cur].classList.add('pg-active');
+      };
+      gallery.querySelector('.pg-prev').addEventListener('click', () => goTo(cur - 1));
+      gallery.querySelector('.pg-next').addEventListener('click', () => goTo(cur + 1));
+    });
+  }
+  setupCursor() {
+    const spot = document.getElementById('cursor-spot');
+    if (!spot) return;
+    if (this.props.cursorGlow === false) { spot.style.display = 'none'; return; }
+    spot.style.display = 'block';
+    if (this._cursor) return;
+    this._cursor = true;
+    window.addEventListener('pointermove', (e) => {
+      spot.style.left = e.clientX + 'px';
+      spot.style.top = e.clientY + 'px';
+    }, { passive: true });
+  }
+  renderVals() {
+    return { showStatus: this.props.availableForWork !== false };
+  }
+}
+</script>
+</body>
+</html>
